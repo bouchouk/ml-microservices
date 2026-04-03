@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ML Inference Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,500;1,300&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue-50: #E6F1FB; --blue-100: #B5D4F4; --blue-400: #378ADD;
+      --blue-600: #185FA5; --blue-800: #0C447C; --blue-900: #042C53;
+      --teal-50: #E1F5EE; --teal-100: #9FE1CB; --teal-400: #1D9E75;
+      --teal-600: #0F6E56; --teal-800: #085041;
+      --pink-50: #FBEAF0; --pink-100: #F4C0D1; --pink-400: #D4537E;
+      --pink-600: #993556; --pink-800: #72243E;
+      --purple-50: #EEEDFE; --purple-100: #CECBF6; --purple-400: #7F77DD;
+      --purple-600: #534AB7; --purple-800: #3C3489;
+      --amber-50: #FAEEDA; --amber-600: #854F0B; --amber-800: #633806;
+      --gray-50: #F1EFE8; --gray-100: #D3D1C7; --gray-400: #888780;
+      --gray-600: #5F5E5A; --gray-800: #444441;
+      --red-50: #FCEBEB; --red-600: #A32D2D;
+      --bg: #FAFAF9; --surface: #FFFFFF; --border: rgba(0,0,0,0.1);
+      --text: #1a1a18; --text-secondary: #5F5E5A; --text-tertiary: #888780;
+      --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background: var(--blue-900);
+      padding: 3rem 2rem 2.5rem;
+      border-bottom: 1px solid var(--blue-800);
+    }
+    .hero-inner { max-width: 900px; margin: 0 auto; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.1); border: 0.5px solid rgba(255,255,255,0.2);
+      border-radius: 20px; padding: 4px 12px; font-size: 11px;
+      font-family: 'DM Mono', monospace; color: var(--blue-100);
+      margin-bottom: 1rem;
+    }
+    .hero-badge .live-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--teal-400); animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .hero h1 {
+      font-family: 'Fraunces', serif; font-weight: 300; font-size: 36px;
+      color: #fff; letter-spacing: -1px; line-height: 1.2; margin-bottom: 0.75rem;
+    }
+    .hero h1 em { font-style: italic; color: var(--blue-100); }
+    .hero p {
+      font-size: 15px; color: var(--blue-100); max-width: 560px;
+      line-height: 1.7; margin-bottom: 1.5rem;
+    }
+    .hero-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255,255,255,0.08); border: 0.5px solid rgba(255,255,255,0.15);
+      border-radius: 20px; padding: 4px 12px; font-size: 12px;
+      color: var(--blue-100); font-family: 'DM Mono', monospace;
+    }
+
+    /* ── How it works ── */
+    .howto {
+      background: var(--blue-50); border-bottom: 0.5px solid var(--blue-100);
+      padding: 1.5rem 2rem;
+    }
+    .howto-inner { max-width: 900px; margin: 0 auto; }
+    .howto h2 {
+      font-size: 11px; font-weight: 500; color: var(--blue-600);
+      font-family: 'DM Mono', monospace; text-transform: uppercase;
+      letter-spacing: 1px; margin-bottom: 1rem;
+    }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .step {
+      background: white; border: 0.5px solid var(--blue-100);
+      border-radius: var(--radius-md); padding: 14px 16px;
+    }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--blue-600); color: white;
+      font-size: 11px; font-weight: 500; display: flex;
+      align-items: center; justify-content: center; margin-bottom: 8px;
+    }
+    .step h3 { font-size: 13px; font-weight: 500; color: var(--blue-800); margin-bottom: 4px; }
+    .step p { font-size: 12px; color: var(--blue-600); line-height: 1.5; }
+    .step code {
+      font-family: 'DM Mono', monospace; font-size: 11px;
+      background: var(--blue-50); color: var(--blue-800);
+      padding: 1px 5px; border-radius: 4px;
+    }
+
+    /* ── Main layout ── */
+    .main { max-width: 900px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
+
+    /* ── Status bar ── */
+    .statusbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+    .statusbar-left { display: flex; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; padding: 5px 12px; border-radius: 20px;
+      border: 0.5px solid var(--border); color: var(--text-secondary);
+      cursor: pointer; background: white; transition: border-color 0.15s;
+      font-family: 'DM Mono', monospace;
+    }
+    .pill:hover { border-color: var(--gray-400); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gray-400); flex-shrink:0; transition: background 0.3s; }
+    .dot.ok { background: var(--teal-400); }
+    .dot.err { background: #E24B4A; }
+    .refresh-btn {
+      font-size: 12px; color: var(--text-secondary); background: white;
+      border: 0.5px solid var(--border); border-radius: var(--radius-sm);
+      padding: 5px 12px; cursor: pointer; font-family: 'DM Mono', monospace;
+    }
+    .refresh-btn:hover { background: var(--gray-50); }
+
+    /* ── Metrics ── */
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 1.5rem; }
+    .metric { border-radius: var(--radius-md); padding: 16px; }
+    .metric-label { font-size: 11px; margin-bottom: 6px; font-family: 'DM Mono', monospace; }
+    .metric-val { font-size: 24px; font-weight: 500; }
+    .metric-sub { font-size: 11px; margin-top: 2px; opacity: 0.75; }
+    .m-blue { background: var(--blue-50); }
+    .m-blue .metric-label { color: var(--blue-600); }
+    .m-blue .metric-val { color: var(--blue-800); }
+    .m-blue .metric-sub { color: var(--blue-600); }
+    .m-teal { background: var(--teal-50); }
+    .m-teal .metric-label { color: var(--teal-600); }
+    .m-teal .metric-val { color: var(--teal-800); }
+    .m-teal .metric-sub { color: var(--teal-600); }
+    .m-purple { background: var(--purple-50); }
+    .m-purple .metric-label { color: var(--purple-600); }
+    .m-purple .metric-val { color: var(--purple-800); }
+    .m-purple .metric-sub { color: var(--purple-600); }
+    .m-amber { background: var(--amber-50); }
+    .m-amber .metric-label { color: var(--amber-600); }
+    .m-amber .metric-val { color: var(--amber-800); }
+    .m-amber .metric-sub { color: var(--amber-600); }
+
+    /* ── Panels ── */
+    .panels { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; margin-bottom: 1.5rem; }
+    .panel { background: white; border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+    .panel-head { padding: 16px; border-bottom: 0.5px solid var(--border); }
+    .ph-blue { background: var(--blue-50); border-color: var(--blue-100); }
+    .ph-pink { background: var(--pink-50); border-color: var(--pink-100); }
+    .panel-head-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+    .panel-head h2 { font-size: 15px; font-weight: 500; }
+    .ph-blue h2 { color: var(--blue-800); }
+    .ph-pink h2 { color: var(--pink-800); }
+    .panel-head p { font-size: 12px; margin-top: 2px; }
+    .ph-blue p { color: var(--blue-600); }
+    .ph-pink p { color: var(--pink-600); }
+    .tags { display: flex; gap: 5px; flex-wrap: wrap; }
+    .tag { font-size: 10px; font-weight: 500; padding: 3px 8px; border-radius: 4px; font-family: 'DM Mono', monospace; }
+    .tag-blue { background: var(--blue-100); color: var(--blue-800); }
+    .tag-pink { background: var(--pink-100); color: var(--pink-800); }
+    .tag-teal { background: var(--teal-100); color: var(--teal-800); }
+    .tag-gray { background: var(--gray-100); color: var(--gray-800); }
+    .tag-purple { background: var(--purple-100); color: var(--purple-800); }
+
+    /* ── Description box ── */
+    .desc-box {
+      margin-top: 10px; padding: 10px 12px;
+      border-radius: var(--radius-sm); font-size: 12px; line-height: 1.6;
+    }
+    .desc-blue { background: white; border: 0.5px solid var(--blue-100); color: var(--blue-800); }
+    .desc-pink { background: white; border: 0.5px solid var(--pink-100); color: var(--pink-800); }
+
+    /* ── Panel body ── */
+    .panel-body { padding: 16px; }
+    .field-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 5px; margin-top: 14px; font-family: 'DM Mono', monospace; }
+    .field-label:first-child { margin-top: 0; }
+    input[type=text], textarea {
+      width: 100%; font-size: 12px; font-family: 'DM Mono', monospace;
+      padding: 9px 11px; border: 0.5px solid var(--border);
+      border-radius: var(--radius-sm); background: var(--bg);
+      color: var(--text); resize: none; outline: none; transition: border-color 0.15s;
+    }
+    input[type=text]:focus, textarea:focus { border-color: var(--blue-400); }
+    .run-btn {
+      margin-top: 12px; width: 100%; padding: 10px 14px;
+      font-size: 13px; font-weight: 500; border-radius: var(--radius-md);
+      cursor: pointer; display: flex; align-items: center;
+      justify-content: center; gap: 8px; transition: opacity 0.12s; border: none;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .btn-blue { background: var(--blue-600); color: white; }
+    .btn-blue:hover { background: var(--blue-800); }
+    .btn-pink { background: var(--pink-600); color: white; }
+    .btn-pink:hover { background: var(--pink-800); }
+    .run-btn:active { transform: scale(0.98); }
+    .run-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* ── Result box ── */
+    .result-box {
+      margin-top: 12px; border-radius: var(--radius-md);
+      padding: 14px; min-height: 90px; border: 0.5px solid var(--border);
+      background: var(--bg);
+    }
+    .result-empty { font-size: 12px; color: var(--text-tertiary); font-style: italic; }
+    .result-main { font-size: 30px; font-weight: 500; letter-spacing: -0.5px; font-family: 'Fraunces', serif; }
+    .rm-blue { color: var(--blue-800); }
+    .rm-pink { color: var(--pink-800); }
+    .result-meta { font-size: 12px; margin-top: 4px; font-family: 'DM Mono', monospace; }
+    .rm-blue-sub { color: var(--blue-600); }
+    .rm-pink-sub { color: var(--pink-600); }
+    .conf-bar { margin-top: 10px; height: 4px; border-radius: 2px; }
+    .conf-bar-blue { background: var(--blue-100); }
+    .conf-bar-pink { background: var(--pink-100); }
+    .conf-fill { height: 100%; border-radius: 2px; transition: width 0.5s cubic-bezier(.4,0,.2,1); }
+    .fill-blue { background: var(--blue-600); }
+    .fill-pink { background: var(--pink-600); }
+    .grpc-block {
+      margin-top: 12px; padding: 10px 12px;
+      background: var(--teal-50); border: 0.5px solid var(--teal-100);
+      border-radius: var(--radius-sm);
+    }
+    .grpc-label { font-size: 10px; color: var(--teal-600); font-weight: 500; font-family: 'DM Mono', monospace; margin-bottom: 4px; }
+    .grpc-val { font-size: 14px; font-weight: 500; color: var(--teal-800); }
+    .grpc-sub { font-size: 11px; color: var(--teal-600); margin-top: 2px; font-family: 'DM Mono', monospace; }
+
+    /* ── Arch row ── */
+    .arch-row { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-tertiary); padding: 10px 0 0; flex-wrap: wrap; }
+    .arch-node { border-radius: 4px; padding: 2px 7px; font-size: 11px; font-family: 'DM Mono', monospace; }
+    .an-blue { background: var(--blue-50); color: var(--blue-600); }
+    .an-pink { background: var(--pink-50); color: var(--pink-600); }
+    .an-teal { background: var(--teal-50); color: var(--teal-600); }
+    .an-gray { background: var(--gray-50); color: var(--gray-600); }
+    .arch-arrow { color: var(--text-tertiary); }
+
+    /* ── History ── */
+    .history-panel { background: white; border: 0.5px solid var(--border); border-radius: var(--radius-lg); }
+    .history-head {
+      padding: 14px 16px; border-bottom: 0.5px solid var(--purple-100);
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--purple-50);
+    }
+    .history-head span { font-size: 13px; font-weight: 500; color: var(--purple-800); font-family: 'DM Mono', monospace; }
+    .history-head button { font-size: 11px; color: var(--purple-600); background: none; border: none; cursor: pointer; font-family: 'DM Mono', monospace; }
+    .history-head button:hover { color: var(--purple-800); }
+    .hist-header-row {
+      display: grid; grid-template-columns: 28px minmax(0,1fr) 70px 60px;
+      padding: 8px 16px; font-size: 10px; font-weight: 500;
+      color: var(--text-tertiary); border-bottom: 0.5px solid var(--border);
+      font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .hist-row {
+      display: grid; grid-template-columns: 28px minmax(0,1fr) 70px 60px;
+      padding: 10px 16px; border-bottom: 0.5px solid var(--border);
+      align-items: center; font-size: 12px;
+    }
+    .hist-row:last-child { border-bottom: none; }
+    .hist-row:hover { background: var(--gray-50); }
+    .hist-idx { color: var(--text-tertiary); font-family: 'DM Mono', monospace; font-size: 11px; }
+    .hist-pred { font-weight: 500; color: var(--text); font-family: 'Fraunces', serif; font-size: 14px; }
+    .hist-conf { color: var(--text-secondary); font-family: 'DM Mono', monospace; font-size: 11px; }
+    .hist-time { color: var(--text-tertiary); font-size: 11px; font-family: 'DM Mono', monospace; }
+    .hist-empty { padding: 24px 16px; font-size: 13px; color: var(--text-tertiary); font-style: italic; }
+    .error-text { font-size: 12px; color: var(--red-600); font-family: 'DM Mono', monospace; }
+    .spin {
+      display: inline-block; width: 13px; height: 13px;
+      border: 1.5px solid rgba(255,255,255,0.3); border-top-color: white;
+      border-radius: 50%; animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Footer ── */
+    .footer {
+      border-top: 0.5px solid var(--border); margin-top: 2rem;
+      padding: 1.5rem 0 0; font-size: 12px; color: var(--text-tertiary);
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'DM Mono', monospace;
+    }
+
+    @media (max-width: 640px) {
+      .panels { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .steps { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Hero ── -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <span class="live-dot"></span>
+      running on kubernetes · minikube
+    </div>
+    <h1>Machine learning<br/><em>inference platform</em></h1>
+    <p>
+      A microservices architecture that runs two independent ML models — one for flower species classification, one for wine type recognition. Each service has its own database and they communicate internally via gRPC.
+    </p>
+    <div class="hero-pills">
+      <span class="hero-pill">Flask · Python</span>
+      <span class="hero-pill">Docker</span>
+      <span class="hero-pill">Kubernetes</span>
+      <span class="hero-pill">MySQL · PostgreSQL</span>
+      <span class="hero-pill">REST + gRPC</span>
+      <span class="hero-pill">Ingress · LoadBalancer · NodePort</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── How it works ── -->
+<div class="howto">
+  <div class="howto-inner">
+    <h2>how to use this app</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Start port-forward</h3>
+        <p>In two terminals, run <code>kubectl port-forward service/service1 8080:5000</code> and <code>kubectl port-forward service/service2 8081:5001</code>. Leave them open.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Check service status</h3>
+        <p>The green dots at the top show whether both services are reachable. Click <code>refresh</code> to ping them again after starting port-forward.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Run a prediction</h3>
+        <p>Enter feature values in the input fields and click <code>Run prediction</code>. Service 2 will also call Service 1 via gRPC and return both results.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main ── -->
+<div class="main">
+
+  <!-- Status bar -->
+  <div class="statusbar">
+    <div class="statusbar-left">
+      <div class="pill" onclick="ping(1)"><span class="dot" id="d1"></span>service1 · :8080</div>
+      <div class="pill" onclick="ping(2)"><span class="dot" id="d2"></span>service2 · :8081</div>
+    </div>
+    <button class="refresh-btn" onclick="ping(1);ping(2);refreshHistory()">refresh status</button>
+  </div>
+
+  <!-- Metrics -->
+  <div class="metrics">
+    <div class="metric m-blue">
+      <div class="metric-label">total predictions</div>
+      <div class="metric-val" id="m-total">0</div>
+      <div class="metric-sub">this session</div>
+    </div>
+    <div class="metric m-teal">
+      <div class="metric-label">last confidence</div>
+      <div class="metric-val" id="m-conf">—</div>
+      <div class="metric-sub">model certainty</div>
+    </div>
+    <div class="metric m-purple">
+      <div class="metric-label">active services</div>
+      <div class="metric-val" id="m-svc">0 / 2</div>
+      <div class="metric-sub">running pods</div>
+    </div>
+    <div class="metric m-amber">
+      <div class="metric-label">gRPC calls</div>
+      <div class="metric-val" id="m-grpc">0</div>
+      <div class="metric-sub">inter-service</div>
+    </div>
+  </div>
+
+  <!-- Panels -->
+  <div class="panels">
+
+    <!-- Service 1 -->
+    <div class="panel">
+      <div class="panel-head ph-blue">
+        <div class="panel-head-top">
+          <div>
+            <h2>Iris classifier</h2>
+            <p>Predicts flower species from petal &amp; sepal measurements</p>
+          </div>
+          <div class="tags">
+            <span class="tag tag-blue">SERVICE 1</span>
+            <span class="tag tag-gray">REST</span>
+            <span class="tag tag-gray">MySQL</span>
+          </div>
+        </div>
+        <div class="desc-box desc-blue">
+          Send 4 measurements of an iris flower and the model will classify it as <strong>setosa</strong>, <strong>versicolor</strong>, or <strong>virginica</strong>. Results are stored in MySQL and the gRPC server listens on port 50051 for Service 2 calls.
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="field-label">sepal length, sepal width, petal length, petal width (cm)</div>
+        <input type="text" id="i1" value="5.1, 3.5, 1.4, 0.2" placeholder="e.g. 5.1, 3.5, 1.4, 0.2"/>
+        <button class="run-btn btn-blue" id="b1" onclick="predict(1)">
+          <span>Run prediction</span>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M3 7h8M7 3l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="result-box" id="r1">
+          <span class="result-empty">Enter feature values above and run a prediction</span>
+        </div>
+        <div class="arch-row">
+          <span class="arch-node an-gray">browser</span>
+          <span class="arch-arrow">→</span>
+          <span class="arch-node an-blue">REST · /predict</span>
+          <span class="arch-arrow">→</span>
+          <span class="arch-node an-blue">Flask · :5000</span>
+          <span class="arch-arrow">→</span>
+          <span class="arch-node an-gray">MySQL</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Service 2 -->
+    <div class="panel">
+      <div class="panel-head ph-pink">
+        <div class="panel-head-top">
+          <div>
+            <h2>Wine classifier</h2>
+            <p>Predicts wine type from 13 chemical properties</p>
+          </div>
+          <div class="tags">
+            <span class="tag tag-pink">SERVICE 2</span>
+            <span class="tag tag-teal">gRPC</span>
+            <span class="tag tag-gray">PostgreSQL</span>
+          </div>
+        </div>
+        <div class="desc-box desc-pink">
+          Send 13 chemical features (alcohol, acidity, ash…) and the model classifies the wine as <strong>class_0</strong>, <strong>class_1</strong>, or <strong>class_2</strong>. It also calls Service 1 via gRPC to enrich the response with an Iris prediction.
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="field-label">13 features: alcohol, malic acid, ash, alcalinity, magnesium, phenols, flavanoids, nonflavanoid, proanthocyanins, color, hue, diluted, proline</div>
+        <textarea id="i2" rows="2">13.2, 1.78, 2.14, 11.2, 100.0, 2.65, 2.76, 0.26, 1.28, 4.38, 1.05, 3.4, 1050.0</textarea>
+        <button class="run-btn btn-pink" id="b2" onclick="predict(2)">
+          <span>Run prediction</span>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M3 7h8M7 3l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="result-box" id="r2">
+          <span class="result-empty">Enter feature values above and run a prediction</span>
+        </div>
+        <div class="arch-row">
+          <span class="arch-node an-gray">browser</span>
+          <span class="arch-arrow">→</span>
+          <span class="arch-node an-pink">REST · /predict</span>
+          <span class="arch-arrow">→</span>
+          <span class="arch-node an-pink">Flask · :5001</span>
+          <span class="arch-arrow">→</span>
+          <span class="arch-node an-teal">gRPC · service1</span>
+          <span class="arch-arrow">→</span>
+          <span class="arch-node an-gray">PostgreSQL</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="history-panel">
+    <div class="history-head">
+      <span>prediction log · from database</span>
+      <button onclick="refreshHistory()">refresh from DB</button>
+    </div>
+    <div class="hist-header-row">
+      <span>#</span><span>service · prediction</span><span>confidence</span><span>time</span>
+    </div>
+    <div id="hist-body">
+      <div class="hist-empty">No predictions yet — run one above to populate the log</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>ml-microservices · kubernetes · minikube</span>
+    <span id="footer-time"></span>
+  </div>
+</div>
+
+<script>
+  const P = { 1: 8080, 2: 8081 };
+  let total = 0, grpcCalls = 0;
+
+  async function ping(s) {
+    const d = document.getElementById('d' + s);
+    try {
+      const r = await fetch(`http://localhost:${P[s]}/health`);
+      const j = await r.json();
+      const ok = j.status === 'ok';
+      d.className = 'dot ' + (ok ? 'ok' : 'err');
+      return ok;
+    } catch(e) { d.className = 'dot err'; return false; }
+  }
+
+  async function checkSvcs() {
+    const r = await Promise.all([ping(1), ping(2)]);
+    document.getElementById('m-svc').textContent = r.filter(Boolean).length + ' / 2';
+  }
+
+  function setResult(id, html) { document.getElementById('r' + id).innerHTML = html; }
+
+  async function predict(s) {
+    const raw = (document.getElementById(s === 1 ? 'i1' : 'i2').value)
+      .split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+    const need = s === 1 ? 4 : 13;
+    if (raw.length !== need) {
+      setResult(s, `<span class="error-text">expected ${need} values, got ${raw.length}</span>`);
+      return;
+    }
+    const btn = document.getElementById('b' + s);
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span>';
+    setResult(s, '<span class="result-empty">Calling service...</span>');
+    try {
+      const res = await fetch(`http://localhost:${P[s]}/predict`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ features: raw })
+      });
+      const d = await res.json();
+      total++;
+      const conf = d.confidence || 0;
+      const pct = (conf * 100).toFixed(0);
+      document.getElementById('m-total').textContent = total;
+      document.getElementById('m-conf').textContent = pct + '%';
+
+      const isBlue = s === 1;
+      let html = `
+        <div style="margin-bottom:8px"><span class="tag ${isBlue ? 'tag-blue' : 'tag-pink'}">${isBlue ? 'iris' : 'wine'}</span></div>
+        <div class="result-main ${isBlue ? 'rm-blue' : 'rm-pink'}">${d.prediction}</div>
+        <div class="result-meta ${isBlue ? 'rm-blue-sub' : 'rm-pink-sub'}">confidence · ${pct}%</div>
+        <div class="conf-bar ${isBlue ? 'conf-bar-blue' : 'conf-bar-pink'}">
+          <div class="conf-fill ${isBlue ? 'fill-blue' : 'fill-pink'}" style="width:${pct}%"></div>
+        </div>`;
+
+      if (s === 2 && d.enriched_by_service1_grpc && d.enriched_by_service1_grpc.iris_prediction) {
+        grpcCalls++;
+        document.getElementById('m-grpc').textContent = grpcCalls;
+        const g = d.enriched_by_service1_grpc;
+        html += `<div class="grpc-block">
+          <div class="grpc-label">gRPC response from service1</div>
+          <div class="grpc-val">${g.iris_prediction}</div>
+          <div class="grpc-sub">confidence · ${g.iris_confidence ? (g.iris_confidence * 100).toFixed(0) + '%' : '—'}</div>
+        </div>`;
+      }
+      setResult(s, html);
+      refreshHistory();
+    } catch(e) {
+      setResult(s, `<span class="error-text">cannot reach service${s} on port ${P[s]} — is port-forward running?</span>`);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = `<span>Run prediction</span><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7 3l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+    }
+  }
+
+  async function refreshHistory() {
+    try {
+      const [h1, h2] = await Promise.all([
+        fetch('http://localhost:8080/history').then(r => r.json()).catch(() => []),
+        fetch('http://localhost:8081/history').then(r => r.json()).catch(() => [])
+      ]);
+      const all = [
+        ...h1.map(r => ({ svc: 1, pred: r.label, conf: r.confidence ? (r.confidence * 100).toFixed(0) + '%' : '—', time: r.created_at ? String(r.created_at).slice(11, 19) : '' })),
+        ...h2.map(r => ({ svc: 2, pred: r.label, conf: r.confidence ? (r.confidence * 100).toFixed(0) + '%' : '—', time: r.created_at ? String(r.created_at).slice(11, 19) : '' }))
+      ];
+      if (!all.length) return;
+      document.getElementById('hist-body').innerHTML = all.slice(0, 12).map((r, i) => `
+        <div class="hist-row">
+          <span class="hist-idx">${i + 1}</span>
+          <span style="display:flex;align-items:center;gap:8px">
+            <span class="tag ${r.svc === 1 ? 'tag-blue' : 'tag-pink'}" style="font-size:10px">svc${r.svc}</span>
+            <span class="hist-pred">${r.pred}</span>
+          </span>
+          <span class="hist-conf">${r.conf}</span>
+          <span class="hist-time">${r.time}</span>
+        </div>`).join('');
+    } catch(e) {}
+  }
+
+  function updateTime() {
+    document.getElementById('footer-time').textContent = new Date().toLocaleTimeString();
+  }
+
+  checkSvcs();
+  refreshHistory();
+  updateTime();
+  setInterval(updateTime, 1000);
+</script>
+</body>
+</html>

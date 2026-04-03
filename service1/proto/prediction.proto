@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package prediction;
+
+service PredictionService {
+  rpc Predict (PredictRequest) returns (PredictResponse);
+}
+
+message PredictRequest {
+  float feature1 = 1;
+  float feature2 = 2;
+  float feature3 = 3;
+  float feature4 = 4;
+}
+
+message PredictResponse {
+  string label = 1;
+  float confidence = 2;
+}

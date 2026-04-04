@@ -32,14 +32,12 @@ spec:
                   key: password
             - name: MYSQL_DATABASE
               value: predictions_db
-
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: service1
 spec:
-  type: LoadBalancer
   selector:
     app: service1
   ports:

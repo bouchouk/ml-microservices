@@ -36,6 +36,16 @@ def start_grpc_server():
     server.wait_for_termination()
 
 # ── REST Endpoints ────────────────────────────────────────────────────────────
+from flask import Flask, request, jsonify, send_from_directory
+import os
+
+app = Flask(__name__)
+
+FRONTEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
+
+@app.route("/")
+def home():
+    return send_from_directory(FRONTEND_DIR, "index.html")
 @app.route("/health", methods=["GET"])
 def health():
     return jsonify({"status": "ok", "service": "service1-iris"})

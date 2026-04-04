@@ -346,8 +346,8 @@
   <!-- Status bar -->
   <div class="statusbar">
     <div class="statusbar-left">
-      <div class="pill" onclick="ping(1)"><span class="dot" id="d1"></span>service1 · :8080</div>
-      <div class="pill" onclick="ping(2)"><span class="dot" id="d2"></span>service2 · :8081</div>
+      <div class="pill" onclick="ping(1)"><span class="dot" id="d1"></span>service1 · ingress</div>
+      <div class="pill" onclick="ping(2)"><span class="dot" id="d2"></span>service2 · ingress</div>
     </div>
     <button class="refresh-btn" onclick="ping(1);ping(2);refreshHistory()">refresh status</button>
   </div>
@@ -487,13 +487,16 @@
 </div>
 
 <script>
-  const P = { 1: 8080, 2: 8081 };
+  const BASE = {
+  1: "http://ml.local/service1",
+  2: "http://ml.local/service2"
+};
   let total = 0, grpcCalls = 0;
 
   async function ping(s) {
     const d = document.getElementById('d' + s);
     try {
-      const r = await fetch(`http://localhost:${P[s]}/health`);
+      const r = await fetch(`${BASE[s]}/health`);
       const j = await r.json();
       const ok = j.status === 'ok';
       d.className = 'dot ' + (ok ? 'ok' : 'err');
@@ -521,7 +524,7 @@
     btn.innerHTML = '<span class="spin"></span>';
     setResult(s, '<span class="result-empty">Calling service...</span>');
     try {
-      const res = await fetch(`http://localhost:${P[s]}/predict`, {
+      const res = await fetch(`${BASE[s]}/predict`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ features: raw })
@@ -565,8 +568,8 @@
   async function refreshHistory() {
     try {
       const [h1, h2] = await Promise.all([
-        fetch('http://localhost:8080/history').then(r => r.json()).catch(() => []),
-        fetch('http://localhost:8081/history').then(r => r.json()).catch(() => [])
+        fetch('http://ml.local/service1/history').then(r => r.json()).catch(() => []),
+        fetch('http://ml.local/service2/history').then(r => r.json()).catch(() => [])
       ]);
       const all = [
         ...h1.map(r => ({ svc: 1, pred: r.label, conf: r.confidence ? (r.confidence * 100).toFixed(0) + '%' : '—', time: r.created_at ? String(r.created_at).slice(11, 19) : '' })),

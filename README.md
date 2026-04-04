@@ -1,7 +1,7 @@
 # 🚀 ML Microservices – Kubernetes Project
 
 ## Auteurs
-- Ton Nom
+- Lefki Meidi
 - Houssam Bouchouk
 
 ## Description
